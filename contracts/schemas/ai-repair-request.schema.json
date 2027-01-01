@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ac-platform.contracts/ai-repair-request.schema.json",
+  "title": "AiRepairRequest",
+  "type": "object",
+  "required": ["inputs"],
+  "properties": {
+    "inputs": { "type": "string" },
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "max_new_tokens": { "type": "integer", "default": 1024 },
+        "temperature": { "type": "number", "default": 0.2 },
+        "return_full_text": { "type": "boolean", "default": false }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

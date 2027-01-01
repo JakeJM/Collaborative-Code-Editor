@@ -22,11 +22,36 @@ services:
       SPRING_PROFILES_ACTIVE: docker
       AC_DATA_DIR: /data
       SERVER_PORT: "8080"
+      AC_AI_ENABLED: "true"
+      AC_AI_STUB: "false"
+      AC_AI_BASE_URL: "http://ai-mock:8000"
+      AC_BDA_ENABLED: "true"
+      AC_BDA_BASE_URL: "http://bda-mock:8090"
+      AC_BDA_STUB_CONTROLLER: "false"
+      AC_TELEMETRY_ENABLED: "false"
+    extra_hosts:
+      - "host.docker.internal:host-gateway" 
     volumes:
       - backend_data:/data
     networks: [ac]
-    depends_on: [keycloak]
+    depends_on: [keycloak, ai-mock, bda-mock]
 
+  ai-mock:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ../mocks/ai_mock.py:/app/ai_mock.py:ro
+    command: ["python3", "/app/ai_mock.py"]
+    networks: [ac]
+
+  bda-mock:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ../mocks/bda_mock.py:/app/bda_mock.py:ro
+    command: ["python3", "/app/bda_mock.py"]
+    networks: [ac]
+    
   gateway:
     build:
       context: ../../services/gateway

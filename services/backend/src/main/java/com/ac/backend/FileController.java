@@ -1,5 +1,8 @@
 package com.ac.backend;
-
+import com.ac.backend.telemetry.TelemetryEvent;
+import com.ac.backend.telemetry.TelemetryPublisher;
+import java.util.Map;
+import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -22,9 +25,10 @@ public class FileController {
 
     private final RoomStore store;
     private final Path dataDir;
-
-    public FileController(RoomStore store, @Value("${ac.data-dir:/data}") String dataDir) {
+private final TelemetryPublisher telemetry;
+    public FileController(RoomStore store, TelemetryPublisher telemetry,@Value("${ac.data-dir:/data}") String dataDir) {
         this.store = store;
+	this.telemetry = telemetry;
         this.dataDir = Path.of(dataDir);
     }
 
@@ -137,7 +141,15 @@ public class FileController {
         fc.path = path;
         fc.content = body.content();
         fc.lastModified = Files.getLastModifiedTime(target).toInstant();
-        return fc;
+        telemetry.publish(new TelemetryEvent(
+		UUID.randomUUID().toString(),
+		"file.saved",
+		roomId,
+		email,
+		Instant.now(),
+		Map.of("path", path, "size", body.content().length())
+	));
+	return fc;
     }
 
     // -------------------- Delete file (OWNER only per FR-AC-002) --------------------

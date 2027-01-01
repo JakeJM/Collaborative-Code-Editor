@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ac-platform.contracts/ai-debug-response.schema.json",
+  "title": "AiDebugResponse",
+  "type": "object",
+  "required": [
+    "requestId", "status", "rootCause", "explanation",
+    "unifiedDiff", "iterations", "validation"
+  ],
+  "properties": {
+    "requestId": { "type": "string" },
+    "status": { "type": "string", "enum": ["VERIFIED", "UNVERIFIED", "AI_DISABLED"] },
+    "rootCause": { "type": "string" },
+    "explanation": { "type": "string" },
+    "unifiedDiff": { "type": "string" },
+    "iterations": { "type": "integer", "minimum": 0 },
+    "validation": {
+      "type": "object",
+      "properties": {
+        "compileOk": { "type": "boolean" },
+        "testOk": { "type": "boolean" },
+        "exitCode": { "type": ["integer", "null"] },
+        "stderr": { "type": "string" },
+        "stdout": { "type": "string" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

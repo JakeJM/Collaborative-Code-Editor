@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ac-platform.contracts/bda-error-patterns.schema.json",
+  "title": "BdaErrorPatternsResponse",
+  "type": "object",
+  "required": ["patterns"],
+  "properties": {
+    "patterns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["signature", "language", "count"],
+        "properties": {
+          "signature": { "type": "string" },
+          "language": { "type": "string" },
+          "count": { "type": "integer", "minimum": 0 },
+          "commonRootCauses": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "fixExamples": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "lastSeen": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ac-platform.contracts/telemetry-event.schema.json",
+  "title": "TelemetryEvent",
+  "description": "AC-owned telemetry envelope published to BDA-owned Kafka topics.",
+  "type": "object",
+  "required": ["eventId", "eventType", "roomId", "userId", "ts", "payload"],
+  "properties": {
+    "eventId": { "type": "string" },
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "room.created",
+        "room.joined",
+        "file.saved",
+        "chat.message",
+        "execution.completed",
+        "error.trace",
+        "ai.repair.completed"
+      ]
+    },
+    "roomId": { "type": "string" },
+    "userId": { "type": "string" },
+    "ts": { "type": "string", "format": "date-time" },
+    "payload": { "type": "object" }
+  },
+  "additionalProperties": false
+}

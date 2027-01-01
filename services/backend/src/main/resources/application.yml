@@ -13,7 +13,16 @@ spring:
 ac:
   data-dir: /data
   issuer: http://localhost:8081/realms/cdac-ide
-  ai-enabled: false
+  ai:
+    enabled: ${AC_AI_ENABLED:false}
+    stub: ${AC_AI_STUB:true}
+    base-url: ${AC_AI_BASE_URL:http://host.docker.internal:8000}
+  bda:
+    enabled: ${AC_BDA_ENABLED:false}
+    base-url: ${AC_BDA_BASE_URL:http://host.docker.internal:8090}
+    stub-controller: ${AC_BDA_STUB_CONTROLLER:true}
+  telemetry:
+    enabled: ${AC_TELEMETRY_ENABLED:false}
 
 management:
   endpoints:

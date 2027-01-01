@@ -1,5 +1,7 @@
 package com.ac.backend;
-
+import com.ac.backend.telemetry.TelemetryEvent;
+import com.ac.backend.telemetry.TelemetryPublisher;
+import java.time.Instant;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,9 +25,10 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
 
     private final Map<String, List<WebSocketSession>> sessionsByRoom = new ConcurrentHashMap<>();
     private final Map<String, List<Map<String, Object>>> messagesByRoom = new ConcurrentHashMap<>();
-
-    public ChatWebSocketHandler(JwtDecoder jwtDecoder, @Value("${ac.issuer}") String issuer) {
-        this.jwtDecoder = jwtDecoder;
+private final TelemetryPublisher telemetry;
+    public ChatWebSocketHandler(JwtDecoder jwtDecoder,TelemetryPublisher telemetry, @Value("${ac.issuer}") String issuer) {
+	this.telemetry = telemetry;
+	this.jwtDecoder = jwtDecoder;
         this.issuer = issuer;
     }
 
@@ -56,8 +59,13 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         String name = jwt.getClaimAsString("preferred_username");
         if (name == null) name = jwt.getClaimAsString("email");
         session.getAttributes().put("displayName", name);
-        List<String> roles = jwt.getClaimAsStringList("realm_access.roles");
-        String role = "VIEWER";
+        //List<String> roles = jwt.getClaimAsStringList("realm_access.roles");
+        Map<String, Object> realmAccess = jwt.getClaimAsMap("realm_access");
+	List<String> roles = List.of();
+	if (realmAccess != null && realmAccess.get("roles") instanceof List<?> raw) {
+	    roles = raw.stream().map(Object::toString).toList();
+	}
+	String role = "VIEWER";
         if (roles != null) {
             if (roles.contains("OWNER")) role = "OWNER";
             else if (roles.contains("EDITOR")) role = "EDITOR";
@@ -104,7 +112,14 @@ public class ChatWebSocketHandler extends TextWebSocketHandler {
         envelope.put("payload", payload);
 
         messagesByRoom.computeIfAbsent(roomId, k -> new CopyOnWriteArrayList<>()).add(payload);
-
+	telemetry.publish(new TelemetryEvent(
+		UUID.randomUUID().toString(),
+		"chat.message",
+		roomId,
+		(String) session.getAttributes().get("email"),
+		Instant.now(),
+		Map.of("messageId", payload.get("id"))
+	));
         String json = mapper.writeValueAsString(envelope);
         for (WebSocketSession s : sessionsByRoom.getOrDefault(roomId, List.of())) {
             if (s.isOpen()) {

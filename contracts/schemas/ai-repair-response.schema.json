@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ac-platform.contracts/ai-repair-response.schema.json",
+  "title": "AiRepairResponse",
+  "description": "AI service may return either a one-element array or an object with generated_text.",
+  "oneOf": [
+    {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["generated_text"],
+        "properties": { "generated_text": { "type": "string" } }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["generated_text"],
+      "properties": { "generated_text": { "type": "string" } }
+    }
+  ]
+}

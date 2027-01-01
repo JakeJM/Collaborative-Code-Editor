@@ -1,4 +1,7 @@
 package com.ac.backend;
+import com.ac.backend.telemetry.TelemetryEvent;
+import com.ac.backend.telemetry.TelemetryPublisher;
+import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -20,9 +23,10 @@ public class RoomController {
 
     private final RoomStore store;
     private final Path dataDir;
-
-    public RoomController(RoomStore store, @Value("${ac.data-dir:/data}") String dataDir) {
+	private final TelemetryPublisher telemetry;
+    public RoomController(RoomStore store, TelemetryPublisher telemetry, @Value("${ac.data-dir:/data}") String dataDir) {
         this.store = store;
+    	this.telemetry = telemetry;
         this.dataDir = Path.of(dataDir);
     }
 
@@ -53,7 +57,14 @@ public class RoomController {
         room.roomCode = store.generateUniqueCode();
         room.memberRoles.put(email, "OWNER");
         store.put(room);
-
+	telemetry.publish(new TelemetryEvent(
+		UUID.randomUUID().toString(),
+		"room.created",
+		room.id,
+		email,
+		Instant.now(),
+		Map.of("name", room.name, "roomCode", room.roomCode)
+	));
         // Seed storage + main.py
         Path filesDir = dataDir.resolve("rooms").resolve(room.id).resolve("files");
         Files.createDirectories(filesDir);
